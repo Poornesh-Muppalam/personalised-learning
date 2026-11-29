@@ -1,0 +1,14 @@
+# Adaptive Quiz Recommender - Python dependencies
+# Web stack (React + Vite + TypeScript) is managed via npm in web/ (Phase 5).
+
+# Engine, simulator, evaluation
+numpy
+matplotlib
+
+# API (Phase 4)
+fastapi
+uvicorn[standard]
+
+# Testing
+pytest
+httpx            # required by FastAPI's TestClient
