@@ -22,8 +22,10 @@ Always read docs/PROJECT_PLAN.md before starting a new phase.
 ## Key design rules
 - Build the engine and simulator in plain Python BEFORE any UI.
 - Mastery per topic is tracked with a difficulty weighted Beta distribution (see plan).
-- Bandit reward = gain in estimated mastery, NOT raw answer correctness.
-  (A correctness reward teaches the bandit to serve only easy questions.)
+- Bandit reward = information gain (the drop in the topic's Beta uncertainty),
+  NOT raw correctness and NOT gain in estimated mastery.
+  (Both of those collapse to serving only easy questions; information gain
+  targets the learner's frontier. See docs/PROJECT_PLAN.md 2.4.)
 - Strategies are evaluated on the simulator's hidden TRUE mastery, never on their own estimates.
 - All randomness must accept a seed so results are reproducible.
 

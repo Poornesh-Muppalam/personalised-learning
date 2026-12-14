@@ -46,10 +46,10 @@ def run_session(strategy, learner, tracker, max_questions: int = 150):
     history = []
     for step in range(1, max_questions + 1):
         topic, difficulty, reason = strategy.select(tracker)
-        before = tracker.estimate(topic)
+        before_var = tracker.variance(topic)
         correct = learner.answer(topic, difficulty)
         tracker.update(topic, difficulty, correct)
-        reward = tracker.estimate(topic) - before  # mastery gain, not correctness
+        reward = before_var - tracker.variance(topic)  # information gain
         strategy.update(tracker, (topic, difficulty), reward)
         history.append((step, topic, difficulty, correct, reason))
         if learner.is_mastered():

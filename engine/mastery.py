@@ -40,11 +40,15 @@ class MasteryTracker:
         a, b = self.alpha[topic], self.beta[topic]
         return a / (a + b)
 
-    def uncertainty(self, topic: str) -> float:
-        """Standard deviation of the Beta belief (shrinks as evidence grows)."""
+    def variance(self, topic: str) -> float:
+        """Variance of the Beta belief. Drives the bandit's info-gain reward."""
         a, b = self.alpha[topic], self.beta[topic]
         total = a + b
-        return float(np.sqrt((a * b) / (total**2 * (total + 1.0))))
+        return float((a * b) / (total**2 * (total + 1.0)))
+
+    def uncertainty(self, topic: str) -> float:
+        """Standard deviation of the Beta belief (shrinks as evidence grows)."""
+        return float(np.sqrt(self.variance(topic)))
 
     def estimates(self) -> dict[str, float]:
         """Mastery estimate for every topic."""

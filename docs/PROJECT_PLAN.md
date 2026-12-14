@@ -34,10 +34,21 @@ strategies; the bandit reached topic mastery in X% fewer questions across 1,000 
 - Uncertainty band = 10th to 90th percentile of the Beta distribution (for the dashboard).
 
 ### 2.4 Reward (what the bandit learns from)
-- reward = new estimated mastery of that topic minus old estimated mastery.
-- Do NOT use raw correctness as the reward (easy question trap).
-- Ablation for the writeup: also run a bandit with correctness reward and show it
-  learns to serve mostly easy questions.
+- reward = INFORMATION GAIN: the reduction in the topic's Beta variance
+  (uncertainty) after the answer. It is largest when the outcome was genuinely in
+  doubt, so it pulls the bandit toward questions at the learner's frontier, and
+  difficulty naturally climbs as the learner improves.
+- Do NOT use raw correctness (easy-question trap).
+- Do NOT use gain in estimated mastery either: empirically it ALSO collapses to
+  easy questions, because a weak learner's belief rises fastest from questions
+  they can already answer. This was the original design; the evaluation showed
+  even-coverage random beat it, which is why we switched to information gain.
+- Ablation for the writeup: run a bandit with the correctness reward to show the
+  easy-question trap explicitly.
+- Note on features (2.6): the context is kept LINEAR in difficulty, which makes
+  the learned policy bimodal (easy to build up weak topics, hard to push to
+  mastery). A d^2 term lets it also pick medium, but that diluted the policy
+  toward random and roughly halved the win, so we keep the linear features.
 
 ### 2.5 Simulated learner (for evaluation)
 - Each simulated learner has a hidden TRUE mastery m per topic in [0, 1],

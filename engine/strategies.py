@@ -20,6 +20,7 @@ class Strategy:
     """Shared interface. Subclasses implement select(); update() is optional."""
 
     name = "base"
+    learns = False  # True only for strategies worth warming up (the bandit)
 
     def __init__(self, seed: int | None = None) -> None:
         self._rng = np.random.default_rng(seed)
@@ -79,6 +80,7 @@ class BanditStrategy(Strategy):
     """
 
     name = "bandit"
+    learns = True
     n_features = 6
 
     def __init__(
@@ -95,7 +97,12 @@ class BanditStrategy(Strategy):
         self._last_features: np.ndarray | None = None
 
     def features(self, state: MasteryTracker, topic: str, difficulty: str) -> np.ndarray:
-        """Context vector for an arm: [1, est, est^2, d, d*est, uncertainty]."""
+        """Context vector for an arm: [1, est, est^2, d, d*est, uncertainty].
+
+        Linear in difficulty d, so the learned policy is bimodal: easy to build up
+        weak topics, hard to push toward mastery. (A d^2 term was tried to enable
+        medium, but it diluted the policy toward random; see eval notes.)
+        """
         est = state.estimate(topic)
         unc = state.uncertainty(topic)
         d = DIFFICULTY_LEVEL[difficulty]
